@@ -1,424 +1,409 @@
-import React, { useState, useEffect } from 'react';
-import {
-  X, Clock, ChevronLeft, ChevronRight, CheckCircle2, XCircle, Circle,
-  Plus, Trash2, Sparkles, Pencil, Home as HomeIcon, RotateCcw,
-  AlertTriangle, Flag, LayoutGrid, Loader2, ClipboardList,
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DsQuiz</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React 18 & Babel Standalone -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-// ---------------------------------------------------------------------------
-// Design tokens — "answer sheet" identity: ledger paper, red-pen grading ink,
-// OMR-style bubbles. Mono voices the system chrome, serif voices the content.
-// ---------------------------------------------------------------------------
-const COLORS = {
-  paper: '#EDEFE7',
-  surface: '#FBFAF5',
-  surfaceAlt: '#F4F2E8',
-  ink: '#1E2119',
-  inkSoft: '#6E6C5B',
-  rule: '#D9D6C4',
-  red: '#A3352A',
-  redSoft: '#F3E1DC',
-  green: '#3F6B4A',
-  greenSoft: '#E3EAE0',
-  pink: '#C98A93',
-};
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Source+Serif+4:wght@400;600;700&display=swap');
+    .mcq-root { font-family: 'Courier Prime', monospace; }
+    .mcq-serif { font-family: 'Source Serif 4', Georgia, serif; }
+    .mcq-perf { height: 1px; background-image: repeating-linear-gradient(to right, #D9D6C4 0, #D9D6C4 6px, transparent 6px, transparent 12px); }
+    .mcq-bubble { transition: all 120ms ease; }
+    .mcq-bubble:active { transform: scale(0.97); }
+    .mcq-stamp { transform: rotate(-4deg); }
+    body { background-color: #D6D9CD; margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
 
-const DEFAULT_SET_NAME = 'General Knowledge';
-const DEFAULT_QUESTIONS = [
-  { text: 'What is the capital of France?', options: ['Berlin', 'Madrid', 'Paris', 'Rome'], correct: 2 },
-  { text: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Saturn'], correct: 1 },
-  { text: 'What is the largest ocean on Earth?', options: ['Atlantic Ocean', 'Indian Ocean', 'Pacific Ocean', 'Arctic Ocean'], correct: 2 },
-  { text: 'Who wrote "Romeo and Juliet"?', options: ['Charles Dickens', 'William Shakespeare', 'Jane Austen', 'Mark Twain'], correct: 1 },
-  { text: 'What is the chemical symbol for gold?', options: ['Ag', 'Au', 'Fe', 'Gd'], correct: 1 },
-  { text: 'Which is the largest mammal in the world?', options: ['African Elephant', 'Giraffe', 'Blue Whale', 'Polar Bear'], correct: 2 },
-  { text: 'What is the smallest prime number?', options: ['0', '1', '2', '3'], correct: 2 },
-  { text: 'Which gas do plants absorb from the atmosphere for photosynthesis?', options: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'], correct: 2 },
-  { text: 'What is the currency of Japan?', options: ['Yuan', 'Won', 'Yen', 'Ringgit'], correct: 2 },
-  { text: 'Which organ pumps blood throughout the human body?', options: ['Lungs', 'Liver', 'Kidney', 'Heart'], correct: 3 },
-];
+  <script type="text/babel">
+    const { useState, useEffect } = React;
 
-function formatTime(totalSeconds) {
-  const s = Math.max(0, Math.floor(totalSeconds));
-  const m = Math.floor(s / 60);
-  const sec = s % 60;
-  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
-}
-function letterFor(i) {
-  return ['A', 'B', 'C', 'D'][i] || '';
-}
-function uniqueName(base, existing) {
-  const name = base.trim();
-  if (!existing[name]) return name;
-  let i = 2;
-  while (existing[`${name} (${i})`]) i += 1;
-  return `${name} (${i})`;
-}
-function paletteStatus(i, currentIndex, answers, visited, marked) {
-  if (i === currentIndex) return 'current';
-  const isAnswered = answers[i] !== undefined;
-  const isMarked = !!marked[i];
-  const isVisited = !!visited[i];
-  if (isMarked && isAnswered) return 'marked-answered';
-  if (isMarked) return 'marked';
-  if (isAnswered) return 'answered';
-  if (isVisited) return 'unanswered';
-  return 'not-visited';
-}
-function paletteColors(status) {
-  switch (status) {
-    case 'current': return { bg: COLORS.ink, fg: COLORS.surface, border: COLORS.ink };
-    case 'answered': return { bg: COLORS.green, fg: COLORS.surface, border: COLORS.green };
-    case 'marked': return { bg: COLORS.pink, fg: COLORS.surface, border: COLORS.pink };
-    case 'marked-answered': return { bg: COLORS.pink, fg: COLORS.surface, border: COLORS.green };
-    case 'unanswered': return { bg: COLORS.redSoft, fg: COLORS.red, border: COLORS.red };
-    default: return { bg: 'transparent', fg: COLORS.inkSoft, border: COLORS.rule };
-  }
-}
+    const COLORS = {
+      paper: '#EDEFE7',
+      surface: '#FBFAF5',
+      surfaceAlt: '#F4F2E8',
+      ink: '#1E2119',
+      inkSoft: '#6E6C5B',
+      rule: '#D9D6C4',
+      red: '#A3352A',
+      redSoft: '#F3E1DC',
+      green: '#3F6B4A',
+      greenSoft: '#E3EAE0',
+      pink: '#C98A93',
+      pinkSoft: '#F9ECEE',
+    };
 
-// ---------------------------------------------------------------------------
-// Global style: fonts, focus rings, perforation rule, reduced-motion support
-// ---------------------------------------------------------------------------
-function GlobalStyle() {
-  return (
-    <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Source+Serif+4:wght@400;600;700&display=swap');
-      .mcq-root { font-family: 'Courier Prime', ui-monospace, monospace; }
-      .mcq-serif { font-family: 'Source Serif 4', Georgia, serif; }
-      .mcq-perf { height: 1px; background-image: repeating-linear-gradient(to right, #D9D6C4 0, #D9D6C4 6px, transparent 6px, transparent 12px); }
-      .mcq-focus:focus-visible { outline: 2px solid #A3352A; outline-offset: 2px; }
-      .mcq-bubble { transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease; }
-      .mcq-bubble:active { transform: scale(0.97); }
-      .mcq-stamp { transform: rotate(-4deg); }
-      .mcq-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-      .mcq-scroll::-webkit-scrollbar-thumb { background: #D9D6C4; border-radius: 3px; }
-      @media (prefers-reduced-motion: reduce) {
-        .mcq-bubble, .mcq-bubble:active { transition: none; transform: none; }
-      }
-    `}</style>
-  );
-}
+    const DEFAULT_SET_NAME = 'General Knowledge';
+    const DEFAULT_QUESTIONS = [
+      { text: 'What is the capital of France?', options: ['Berlin', 'Madrid', 'Paris', 'Rome'], correct: 2 },
+      { text: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Saturn'], correct: 1 },
+      { text: 'What is the largest ocean on Earth?', options: ['Atlantic Ocean', 'Indian Ocean', 'Pacific Ocean', 'Arctic Ocean'], correct: 2 },
+      { text: 'Who wrote "Romeo and Juliet"?', options: ['Charles Dickens', 'William Shakespeare', 'Jane Austen', 'Mark Twain'], correct: 1 },
+      { text: 'What is the chemical symbol for gold?', options: ['Ag', 'Au', 'Fe', 'Gd'], correct: 1 },
+      { text: 'Which is the largest mammal in the world?', options: ['African Elephant', 'Giraffe', 'Blue Whale', 'Polar Bear'], correct: 2 },
+      { text: 'What is the smallest prime number?', options: ['0', '1', '2', '3'], correct: 2 },
+      { text: 'Which gas do plants absorb for photosynthesis?', options: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'], correct: 2 },
+      { text: 'What is the currency of Japan?', options: ['Yuan', 'Won', 'Yen', 'Ringgit'], correct: 2 },
+      { text: 'Which organ pumps blood throughout the human body?', options: ['Lungs', 'Liver', 'Kidney', 'Heart'], correct: 3 },
+    ];
 
-function Eyebrow({ children, color }) {
-  return (
-    <div className="text-xs uppercase font-bold" style={{ color: color || COLORS.inkSoft, letterSpacing: '0.12em' }}>
-      {children}
-    </div>
-  );
-}
+    function formatTime(s) {
+      const sec = Math.max(0, Math.floor(s));
+      const m = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
 
-function PrimaryButton({ children, onClick, disabled, className = '', type = 'button' }) {
-  return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={`mcq-focus px-5 py-3 rounded-sm font-bold text-sm flex items-center justify-center gap-2 ${className}`}
-      style={{ background: disabled ? COLORS.inkSoft : COLORS.red, color: COLORS.surface, opacity: disabled ? 0.5 : 1, cursor: disabled ? 'not-allowed' : 'pointer' }}
-    >
-      {children}
-    </button>
-  );
-}
+    function letterFor(i) { return ['A', 'B', 'C', 'D'][i] || ''; }
 
-function GhostButton({ children, onClick, disabled, className = '' }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={`mcq-focus px-4 py-2.5 rounded-sm font-bold text-sm border flex items-center justify-center gap-2 ${className}`}
-      style={{ borderColor: COLORS.rule, color: COLORS.ink, background: 'transparent', opacity: disabled ? 0.4 : 1 }}
-    >
-      {children}
-    </button>
-  );
-}
+    function DsQuiz() {
+      const [screen, setScreen] = useState('home');
+      const [questionSets, setQuestionSets] = useState(() => ({ [DEFAULT_SET_NAME]: DEFAULT_QUESTIONS }));
+      const [history, setHistory] = useState([]);
+      const [activeSetName, setActiveSetName] = useState(DEFAULT_SET_NAME);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [answers, setAnswers] = useState({});
+      const [marked, setMarked] = useState({});
+      const [timeLimit, setTimeLimit] = useState(10);
+      const [timeRemaining, setTimeRemaining] = useState(600);
+      const [timeSpent, setTimeSpent] = useState(0);
 
-function Chip({ label, active, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="mcq-focus px-3 py-1.5 rounded-sm text-xs font-bold border"
-      style={{ borderColor: active ? COLORS.red : COLORS.rule, background: active ? COLORS.red : 'transparent', color: active ? COLORS.surface : COLORS.ink }}
-    >
-      {label}
-    </button>
-  );
-}
+      // Create screen states
+      const [draftTitle, setDraftTitle] = useState('');
+      const [qText, setQText] = useState('');
+      const [qOptions, setQOptions] = useState(['', '', '', '']);
+      const [qCorrect, setQCorrect] = useState(0);
+      const [draftQs, setDraftQs] = useState([]);
 
-// ---------------------------------------------------------------------------
-// Home screen
-// ---------------------------------------------------------------------------
-function HomeScreen({ questionSets, history, expandedSet, setExpandedSet, timeLimitMinutes, setTimeLimitMinutes, onStart, onCreateNew, onDeleteRequest }) {
-  const names = Object.keys(questionSets);
-  return (
-    <div className="flex-1 min-h-0 flex flex-col">
-      <div className="px-5 pt-8 pb-5 shrink-0">
-        <div className="flex items-center gap-2">
-          <ClipboardList size={20} style={{ color: COLORS.red }} />
-          <div className="text-lg font-bold tracking-wide" style={{ color: COLORS.ink }}>TEST CENTER</div>
-        </div>
-        <div className="mt-1 text-xs" style={{ color: COLORS.inkSoft }}>Select a test paper to begin</div>
-      </div>
-      <div className="mcq-perf mx-5 shrink-0" />
+      useEffect(() => {
+        let timer = null;
+        if (screen === 'test') {
+          timer = setInterval(() => {
+            setTimeSpent((prev) => prev + 1);
+            if (timeLimit > 0) {
+              setTimeRemaining((prev) => {
+                if (prev <= 1) {
+                  clearInterval(timer);
+                  handleSubmit();
+                  return 0;
+                }
+                return prev - 1;
+              });
+            }
+          }, 1000);
+        }
+        return () => clearInterval(timer);
+      }, [screen, timeLimit]);
 
-      <div className="flex-1 min-h-0 overflow-y-auto mcq-scroll px-5 py-4 space-y-3">
-        {names.map((name, idx) => {
-          const qs = questionSets[name];
-          const isOpen = expandedSet === name;
-          const isDefault = name === DEFAULT_SET_NAME;
-          return (
-            <div key={name} className="rounded-sm border overflow-hidden" style={{ borderColor: COLORS.rule, background: COLORS.surface }}>
-              <button
-                type="button"
-                onClick={() => setExpandedSet(isOpen ? null : name)}
-                className="mcq-focus w-full text-left px-4 pt-3 pb-3 flex items-start justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <Eyebrow>Index No.{String(idx + 1).padStart(2, '0')}</Eyebrow>
-                  <div className="mcq-serif text-lg font-semibold mt-0.5 truncate" style={{ color: COLORS.ink }}>{name}</div>
-                  <div className="text-xs mt-1" style={{ color: COLORS.inkSoft }}>{qs.length} questions</div>
+      const startQuiz = (name) => {
+        setActiveSetName(name);
+        setCurrentIndex(0);
+        setAnswers({});
+        setMarked({});
+        setTimeRemaining(timeLimit * 60);
+        setTimeSpent(0);
+        setScreen('test');
+      };
+
+      const handleSubmit = () => {
+        const list = questionSets[activeSetName] || [];
+        let score = 0;
+        list.forEach((q, i) => { if (answers[i] === q.correct) score++; });
+        const pct = Math.round((score / list.length) * 100);
+        setHistory((prev) => [...prev, { name: activeSetName, score, total: list.length, pct }]);
+        setScreen('results');
+      };
+
+      const handleAddQuestion = () => {
+        if (!qText.trim() || qOptions.some((o) => !o.trim())) return;
+        setDraftQs((prev) => [...prev, { text: qText.trim(), options: [...qOptions], correct: qCorrect }]);
+        setQText('');
+        setQOptions(['', '', '', '']);
+        setQCorrect(0);
+      };
+
+      const handleSavePaper = () => {
+        if (!draftTitle.trim() || draftQs.length === 0) return;
+        setQuestionSets((prev) => ({ ...prev, [draftTitle.trim()]: draftQs }));
+        setScreen('home');
+      };
+
+      const currentQs = questionSets[activeSetName] || [];
+      const currentQ = currentQs[currentIndex];
+
+      return (
+        <div className="mcq-root min-h-screen flex items-center justify-center p-3">
+          <div className="w-full max-w-md h-[92vh] max-h-[740px] flex flex-col rounded-lg shadow-xl border overflow-hidden" style={{ background: COLORS.paper, borderColor: COLORS.rule }}>
+            
+            {/* HOME SCREEN */}
+            {screen === 'home' && (
+              <div className="flex-1 flex flex-col p-5 overflow-y-auto">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-xl">📋</span>
+                  <div className="text-xl font-bold tracking-wider" style={{ color: COLORS.ink }}>DSQUIZ</div>
                 </div>
-                {!isDefault && (
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    onClick={(e) => { e.stopPropagation(); onDeleteRequest(name); }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); onDeleteRequest(name); } }}
-                    className="mcq-focus p-1.5 rounded-sm shrink-0"
-                    aria-label={`Delete ${name}`}
+                <div className="text-xs mb-4" style={{ color: COLORS.inkSoft }}>Select an answer sheet to begin testing</div>
+                <div className="mcq-perf mb-4 shrink-0" />
+
+                <div className="space-y-3 flex-1">
+                  {Object.keys(questionSets).map((name, idx) => (
+                    <div key={name} className="p-4 rounded border" style={{ background: COLORS.surface, borderColor: COLORS.rule }}>
+                      <div className="text-xs uppercase font-bold" style={{ color: COLORS.inkSoft }}>Index No.{String(idx + 1).padStart(2, '0')}</div>
+                      <div className="mcq-serif text-lg font-bold mt-0.5" style={{ color: COLORS.ink }}>{name}</div>
+                      <div className="text-xs mb-3" style={{ color: COLORS.inkSoft }}>{questionSets[name].length} questions</div>
+                      
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className="text-xs font-bold" style={{ color: COLORS.inkSoft }}>Timer:</span>
+                        {[5, 10, 15, 0].map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => setTimeLimit(t)}
+                            className="px-2.5 py-1 text-xs rounded border font-bold"
+                            style={{
+                              borderColor: timeLimit === t ? COLORS.red : COLORS.rule,
+                              background: timeLimit === t ? COLORS.red : 'transparent',
+                              color: timeLimit === t ? COLORS.surface : COLORS.ink,
+                            }}
+                          >
+                            {t === 0 ? 'Off' : `${t}m`}
+                          </button>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => startQuiz(name)}
+                        className="w-full py-2.5 rounded text-xs font-bold uppercase tracking-wider"
+                        style={{ background: COLORS.red, color: COLORS.surface }}
+                      >
+                        Begin Test →
+                      </button>
+                    </div>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => { setDraftTitle(''); setDraftQs([]); setScreen('create'); }}
+                    className="w-full py-3 rounded border border-dashed text-xs font-bold uppercase tracking-wider"
+                    style={{ borderColor: COLORS.inkSoft, color: COLORS.ink }}
                   >
-                    <Trash2 size={16} style={{ color: COLORS.inkSoft }} />
-                  </span>
-                )}
-              </button>
+                    + Create New Test Paper
+                  </button>
 
-              {isOpen && (
-                <div className="px-4 pb-4">
-                  <div className="mcq-perf mb-3" />
-                  <Eyebrow>Time Limit</Eyebrow>
-                  <div className="flex flex-wrap gap-2 mt-2 mb-3">
-                    {[5, 10, 15, 20, 0].map((m) => (
-                      <Chip key={m} label={m === 0 ? 'No limit' : `${m} min`} active={timeLimitMinutes === m} onClick={() => setTimeLimitMinutes(m)} />
-                    ))}
-                  </div>
-                  <PrimaryButton onClick={() => onStart(name)} className="w-full">
-                    Begin Test <ChevronRight size={16} />
-                  </PrimaryButton>
+                  {history.length > 0 && (
+                    <div className="pt-3">
+                      <div className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: COLORS.inkSoft }}>Recent Score Cards</div>
+                      <div className="space-y-1.5">
+                        {history.slice(-3).reverse().map((h, i) => (
+                          <div key={i} className="flex justify-between items-center text-xs p-2 rounded border" style={{ background: COLORS.surfaceAlt, borderColor: COLORS.rule }}>
+                            <span className="truncate mr-2 font-semibold" style={{ color: COLORS.ink }}>{h.name}</span>
+                            <span className="font-bold shrink-0" style={{ color: h.pct >= 50 ? COLORS.green : COLORS.red }}>
+                              {h.score}/{h.total} ({h.pct}%)
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })}
-
-        <button
-          type="button"
-          onClick={onCreateNew}
-          className="mcq-focus w-full rounded-sm border border-dashed px-4 py-4 flex items-center justify-center gap-2 text-sm font-bold"
-          style={{ borderColor: COLORS.inkSoft, color: COLORS.inkSoft }}
-        >
-          <Plus size={16} /> New Test Paper
-        </button>
-
-        {history.length > 0 && (
-          <div className="pt-2">
-            <Eyebrow>Recent Attempts</Eyebrow>
-            <div className="mt-2 space-y-1.5">
-              {history.slice(-4).reverse().map((h, i) => (
-                <div key={i} className="flex items-center justify-between text-xs px-3 py-2 rounded-sm" style={{ background: COLORS.surfaceAlt }}>
-                  <span className="truncate mr-2" style={{ color: COLORS.ink }}>{h.setName}</span>
-                  <span className="font-bold shrink-0" style={{ color: h.percentage >= 50 ? COLORS.green : COLORS.red }}>{h.correct}/{h.total} · {h.percentage}%</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Create screen (manual entry or AI generation)
-// ---------------------------------------------------------------------------
-function CreateScreen({
-  mode, setMode, draftSetName, setDraftSetName, draftQuestions,
-  qText, setQText, qOptions, setQOptions, qCorrect, setQCorrect, onAddManual, onRemoveDraft,
-  aiTopic, setAiTopic, aiCount, setAiCount, aiDifficulty, setAiDifficulty, aiGenerating, aiError, onGenerate,
-  onSave, onCancel,
-}) {
-  return (
-    <div className="flex-1 min-h-0 flex flex-col">
-      <div className="px-5 pt-8 pb-4 flex items-center gap-3 shrink-0">
-        <button type="button" onClick={onCancel} className="mcq-focus p-1 rounded-sm" aria-label="Cancel and go back">
-          <X size={20} style={{ color: COLORS.ink }} />
-        </button>
-        <div>
-          <div className="text-lg font-bold tracking-wide" style={{ color: COLORS.ink }}>NEW TEST PAPER</div>
-          <div className="text-xs" style={{ color: COLORS.inkSoft }}>Build a custom set of questions</div>
-        </div>
-      </div>
-      <div className="mcq-perf mx-5 shrink-0" />
-
-      <div className="flex-1 min-h-0 overflow-y-auto mcq-scroll px-5 py-4 space-y-5">
-        <div>
-          <Eyebrow>Paper Title</Eyebrow>
-          <input
-            value={draftSetName}
-            onChange={(e) => setDraftSetName(e.target.value)}
-            placeholder="e.g. Chapter 4 — Cell Biology"
-            className="mcq-focus mcq-serif w-full mt-2 px-3 py-2.5 rounded-sm border text-base"
-            style={{ borderColor: COLORS.rule, background: COLORS.surface, color: COLORS.ink }}
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setMode('manual')}
-            className="mcq-focus flex-1 py-2 rounded-sm text-xs font-bold border flex items-center justify-center gap-1.5"
-            style={{ borderColor: mode === 'manual' ? COLORS.red : COLORS.rule, background: mode === 'manual' ? COLORS.redSoft : 'transparent', color: mode === 'manual' ? COLORS.red : COLORS.inkSoft }}
-          >
-            <Pencil size={14} /> Write Manually
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('ai')}
-            className="mcq-focus flex-1 py-2 rounded-sm text-xs font-bold border flex items-center justify-center gap-1.5"
-            style={{ borderColor: mode === 'ai' ? COLORS.red : COLORS.rule, background: mode === 'ai' ? COLORS.redSoft : 'transparent', color: mode === 'ai' ? COLORS.red : COLORS.inkSoft }}
-          >
-            <Sparkles size={14} /> Generate with AI
-          </button>
-        </div>
-
-        {mode === 'manual' ? (
-          <div className="rounded-sm border p-4" style={{ borderColor: COLORS.rule, background: COLORS.surface }}>
-            <Eyebrow>Question Text</Eyebrow>
-            <textarea
-              value={qText}
-              onChange={(e) => setQText(e.target.value)}
-              rows={2}
-              placeholder="Type the question..."
-              className="mcq-focus mcq-serif w-full mt-2 px-3 py-2 rounded-sm border text-base resize-none"
-              style={{ borderColor: COLORS.rule, background: COLORS.paper, color: COLORS.ink }}
-            />
-            <div className="mt-3">
-              <Eyebrow>Options — tap a letter to mark it correct</Eyebrow>
-              <div className="mt-2 space-y-2">
-                {qOptions.map((opt, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setQCorrect(i)}
-                      className="mcq-focus shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold"
-                      style={{ borderColor: qCorrect === i ? COLORS.green : COLORS.rule, background: qCorrect === i ? COLORS.green : 'transparent', color: qCorrect === i ? COLORS.surface : COLORS.inkSoft }}
-                      aria-label={`Mark option ${letterFor(i)} as correct`}
-                    >
-                      {letterFor(i)}
-                    </button>
-                    <input
-                      value={opt}
-                      onChange={(e) => setQOptions((prev) => prev.map((o, idx) => (idx === i ? e.target.value : o)))}
-                      placeholder={`Option ${letterFor(i)}`}
-                      className="mcq-focus mcq-serif flex-1 px-3 py-2 rounded-sm border text-sm"
-                      style={{ borderColor: COLORS.rule, background: COLORS.paper, color: COLORS.ink }}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-            <GhostButton onClick={onAddManual} disabled={!qText.trim() || qOptions.some((o) => !o.trim())} className="w-full mt-4">
-              <Plus size={14} /> Add Question
-            </GhostButton>
-          </div>
-        ) : (
-          <div className="rounded-sm border p-4" style={{ borderColor: COLORS.rule, background: COLORS.surface }}>
-            <Eyebrow>Topic</Eyebrow>
-            <input
-              value={aiTopic}
-              onChange={(e) => setAiTopic(e.target.value)}
-              placeholder="e.g. World War II, Photosynthesis, JavaScript basics"
-              className="mcq-focus mcq-serif w-full mt-2 px-3 py-2.5 rounded-sm border text-base"
-              style={{ borderColor: COLORS.rule, background: COLORS.paper, color: COLORS.ink }}
-            />
-            <div className="mt-3">
-              <Eyebrow>Questions</Eyebrow>
-              <div className="flex gap-2 mt-2">
-                {[5, 10].map((n) => (
-                  <Chip key={n} label={String(n)} active={aiCount === n} onClick={() => setAiCount(n)} />
-                ))}
-              </div>
-            </div>
-            <div className="mt-3">
-              <Eyebrow>Difficulty</Eyebrow>
-              <div className="flex gap-2 mt-2">
-                {['Easy', 'Medium', 'Hard'].map((d) => (
-                  <Chip key={d} label={d} active={aiDifficulty === d} onClick={() => setAiDifficulty(d)} />
-                ))}
-              </div>
-            </div>
-            {aiError && (
-              <div className="mt-3 text-xs flex items-center gap-1.5" style={{ color: COLORS.red }}>
-                <AlertTriangle size={13} /> {aiError}
               </div>
             )}
-            <PrimaryButton onClick={onGenerate} disabled={!aiTopic.trim() || aiGenerating} className="w-full mt-4">
-              {aiGenerating ? (
-                <>
-                  <Loader2 size={15} className="animate-spin" /> Generating…
-                </>
-              ) : (
-                <>
-                  <Sparkles size={15} /> Generate Questions
-                </>
-              )}
-            </PrimaryButton>
-          </div>
-        )}
 
-        {draftQuestions.length > 0 && (
-          <div>
-            <Eyebrow>{draftQuestions.length} Question{draftQuestions.length === 1 ? '' : 's'} Added</Eyebrow>
-            <div className="mt-2 space-y-2">
-              {draftQuestions.map((q, i) => (
-                <div key={i} className="flex items-start justify-between gap-2 px-3 py-2.5 rounded-sm border" style={{ borderColor: COLORS.rule, background: COLORS.surface }}>
-                  <div className="min-w-0">
-                    <div className="mcq-serif text-sm truncate" style={{ color: COLORS.ink }}>{i + 1}. {q.text}</div>
-                    <div className="text-xs mt-0.5" style={{ color: COLORS.green }}>{letterFor(q.correct)}. {q.options[q.correct]}</div>
+            {/* CREATE SCREEN */}
+            {screen === 'create' && (
+              <div className="flex-1 flex flex-col p-5 overflow-y-auto">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="text-lg font-bold tracking-wider" style={{ color: COLORS.ink }}>NEW TEST PAPER</div>
+                  <button type="button" onClick={() => setScreen('home')} className="text-xs font-bold px-2 py-1 border rounded" style={{ borderColor: COLORS.rule }}>Cancel</button>
+                </div>
+                <div className="mcq-perf mb-4 shrink-0" />
+
+                <input
+                  type="text"
+                  placeholder="Paper Title (e.g. Science Chapter 1)"
+                  value={draftTitle}
+                  onChange={(e) => setDraftTitle(e.target.value)}
+                  className="w-full p-2.5 rounded border text-sm mb-4"
+                  style={{ background: COLORS.surface, borderColor: COLORS.rule }}
+                />
+
+                <div className="p-3.5 rounded border mb-4" style={{ background: COLORS.surface, borderColor: COLORS.rule }}>
+                  <textarea
+                    placeholder="Type the question here..."
+                    value={qText}
+                    onChange={(e) => setQText(e.target.value)}
+                    rows={2}
+                    className="w-full p-2 rounded border text-sm mb-2.5"
+                    style={{ background: COLORS.paper, borderColor: COLORS.rule }}
+                  />
+                  <div className="text-xs font-bold mb-2" style={{ color: COLORS.inkSoft }}>Tap letter to mark correct option:</div>
+                  <div className="space-y-2">
+                    {qOptions.map((opt, i) => (
+                      <div key={i} className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setQCorrect(i)}
+                          className="w-7 h-7 rounded-full border text-xs font-bold shrink-0"
+                          style={{
+                            borderColor: qCorrect === i ? COLORS.green : COLORS.rule,
+                            background: qCorrect === i ? COLORS.green : 'transparent',
+                            color: qCorrect === i ? COLORS.surface : COLORS.inkSoft,
+                          }}
+                        >
+                          {letterFor(i)}
+                        </button>
+                        <input
+                          type="text"
+                          placeholder={`Option ${letterFor(i)}`}
+                          value={opt}
+                          onChange={(e) => setQOptions(qOptions.map((o, idx) => idx === i ? e.target.value : o))}
+                          className="flex-1 p-1.5 rounded border text-xs"
+                          style={{ background: COLORS.paper, borderColor: COLORS.rule }}
+                        />
+                      </div>
+                    ))}
                   </div>
-                  <button type="button" onClick={() => onRemoveDraft(i)} className="mcq-focus p-1 shrink-0" aria-label={`Remove question ${i + 1}`}>
-                    <Trash2 size={15} style={{ color: COLORS.inkSoft }} />
+                  <button
+                    type="button"
+                    onClick={handleAddQuestion}
+                    className="w-full mt-3.5 py-2 rounded border text-xs font-bold"
+                    style={{ borderColor: COLORS.rule, color: COLORS.ink }}
+                  >
+                    + Add Question
                   </button>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
 
-      <div className="px-5 py-4 shrink-0" style={{ borderTop: `1px solid ${COLORS.rule}` }}>
-        <PrimaryButton onClick={onSave} disabled={!draftSetName.trim() || draftQuestions.length === 0} className="w-full">
-          Save Test Paper ({draftQuestions.length} question{draftQuestions.length === 1 ? '' : 's'})
-        </PrimaryButton>
-      </div>
-    </div>
-  );
-}
+                {draftQs.length > 0 && (
+                  <div className="text-xs font-bold mb-3" style={{ color: COLORS.green }}>
+                    ✓ {draftQs.length} question(s) added
+                  </div>
+                )}
 
-// ---------------------------------------------------------------------------
-// Test-taking screen
-// ---------------------------------------------------------------------------
-function TestScreen({
-  setName, questions, currentIndex, answers, marked,
-  timeLimitMinutes, timeRemaining,
-  onSelect, onClear, onToggleMark, onPrev, onNext,
-  onOpenPalette, onExitRequest, onSubmitRequest,
-}) {
-  const q = questions[currentIndex];
-  const total = questions.length;
-  const answeredCount = Object.keys(answers).length;
-  const isLast = currentIndex === total - 1;
-  const selected = answers[currentIndex];
-  const isMarked = !!marked[currentIndex];
-  const urgent = timeLimitMinutes > 0 && time
+                <button
+                  type="button"
+                  onClick={handleSavePaper}
+                  disabled={!draftTitle.trim() || draftQs.length === 0}
+                  className="w-full py-3 rounded text-xs font-bold uppercase tracking-wider mt-auto"
+                  style={{
+                    background: COLORS.red,
+                    color: COLORS.surface,
+                    opacity: (!draftTitle.trim() || draftQs.length === 0) ? 0.4 : 1,
+                  }}
+                >
+                  Save Test Paper
+                </button>
+              </div>
+            )}
+
+            {/* TEST SCREEN */}
+            {screen === 'test' && currentQ && (
+              <div className="flex-1 flex flex-col p-5 overflow-y-auto">
+                <div className="flex justify-between items-center mb-3">
+                  <button type="button" onClick={() => setScreen('home')} className="text-xs font-bold px-2 py-1 border rounded" style={{ borderColor: COLORS.rule }}>Exit</button>
+                  <div className="text-xs font-bold px-2.5 py-1 border rounded" style={{ borderColor: COLORS.rule, color: COLORS.ink }}>
+                    {timeLimit > 0 ? `⏱ ${formatTime(timeRemaining)}` : 'Untimed'}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMarked((prev) => ({ ...prev, [currentIndex]: !prev[currentIndex] }))}
+                    className="text-xs font-bold px-2.5 py-1 border rounded"
+                    style={{
+                      borderColor: marked[currentIndex] ? COLORS.pink : COLORS.rule,
+                      background: marked[currentIndex] ? COLORS.pinkSoft : 'transparent',
+                      color: marked[currentIndex] ? COLORS.red : COLORS.inkSoft,
+                    }}
+                  >
+                    {marked[currentIndex] ? 'Flagged' : 'Flag'}
+                  </button>
+                </div>
+                <div className="mcq-perf mb-4 shrink-0" />
+
+                <div className="text-xs uppercase font-bold tracking-wider mb-2" style={{ color: COLORS.inkSoft }}>
+                  Question {currentIndex + 1} of {currentQs.length}
+                </div>
+                <div className="mcq-serif text-lg leading-snug mb-5" style={{ color: COLORS.ink }}>
+                  {currentQ.text}
+                </div>
+
+                <div className="space-y-2.5 flex-1">
+                  {currentQ.options.map((opt, idx) => {
+                    const isChosen = answers[currentIndex] === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setAnswers((prev) => ({ ...prev, [currentIndex]: idx }))}
+                        className="w-full text-left p-3.5 rounded border flex items-center gap-3 mcq-bubble"
+                        style={{
+                          borderColor: isChosen ? COLORS.ink : COLORS.rule,
+                          background: isChosen ? COLORS.surfaceAlt : COLORS.surface,
+                        }}
+                      >
+                        <div
+                          className="w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold shrink-0"
+                          style={{
+                            borderColor: isChosen ? COLORS.ink : COLORS.rule,
+                            background: isChosen ? COLORS.ink : 'transparent',
+                            color: isChosen ? COLORS.surface : COLORS.inkSoft,
+                          }}
+                        >
+                          {letterFor(idx)}
+                        </div>
+                        <div className="mcq-serif text-base min-w-0" style={{ color: COLORS.ink }}>{opt}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex gap-2 pt-4 border-t mt-4" style={{ borderColor: COLORS.rule }}>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                    disabled={currentIndex === 0}
+                    className="px-4 py-2.5 rounded border text-xs font-bold"
+                    style={{ borderColor: COLORS.rule, opacity: currentIndex === 0 ? 0.4 : 1 }}
+                  >
+                    Prev
+                  </button>
+                  {currentIndex === currentQs.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={handleSubmit}
+                      className="flex-1 py-2.5 rounded text-xs font-bold uppercase tracking-wider"
+                      style={{ background: COLORS.red, color: COLORS.surface }}
+                    >
+                      Submit Test ✓
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentIndex((i) => Math.min(currentQs.length - 1, i + 1))}
+                      className="flex-1 py-2.5 rounded text-xs font-bold uppercase tracking-wider"
+                      style={{ background: COLORS.red, color: COLORS.surface }}
+                    >
+                      Next Question →
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* RESULTS SCREEN */}
+            {screen === 'results' && (
+              <div className="flex-1 flex flex-col p-5 overflow-y-auto">
+                <div className="text-xl font-bold tracking-wider mb-1" style={{ color: COLORS.ink }}>SCORE SHEET</div>
+                <div className="text-xs mb-3" style={{ color: COLORS.inkSoft }}>{activeSetName}</div>
+                <div className="mcq-perf mb-4 shrink-0" />
