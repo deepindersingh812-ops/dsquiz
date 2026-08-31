@@ -4,22 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DsQuiz — Precision Test Papers</title>
-  
   <script src="https://cdn.tailwindcss.com"></script>
-  
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap');
-    
     :root {
       --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-serif: 'Newsreader', Georgia, serif;
       --font-mono: 'JetBrains Mono', monospace;
     }
-
     body {
       font-family: var(--font-sans);
       background: radial-gradient(circle at 50% 10%, #E8EBE0 0%, #D4D8CA 100%);
@@ -27,31 +22,14 @@
       color: #12130F;
       -webkit-font-smoothing: antialiased;
     }
-
     .font-serif-custom { font-family: var(--font-serif); }
     .font-mono-custom { font-family: var(--font-mono); }
-
     .paper-shadow {
-      box-shadow: 0 20px 40px -15px rgba(18, 19, 15, 0.12),
-                  0 0 0 1px rgba(18, 19, 15, 0.06),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      box-shadow: 0 20px 40px -15px rgba(18, 19, 15, 0.12), 0 0 0 1px rgba(18, 19, 15, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
     }
-
-    .card-shadow {
-      box-shadow: 0 4px 12px -2px rgba(18, 19, 15, 0.04),
-                  0 0 0 1px rgba(18, 19, 15, 0.05);
-    }
-
-    .card-shadow-active {
-      box-shadow: 0 8px 24px -4px rgba(201, 59, 43, 0.12),
-                  0 0 0 1.5px #C93B2B;
-    }
-
-    .mcq-stamp {
-      transform: rotate(-3deg);
-      border: 2px dashed currentColor;
-    }
-
+    .card-shadow { box-shadow: 0 4px 12px -2px rgba(18, 19, 15, 0.04), 0 0 0 1px rgba(18, 19, 15, 0.05); }
+    .card-shadow-active { box-shadow: 0 8px 24px -4px rgba(201, 59, 43, 0.12), 0 0 0 1.5px #C93B2B; }
+    .mcq-stamp { transform: rotate(-3deg); border: 2px dashed currentColor; }
     .custom-scroll::-webkit-scrollbar { width: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #D0CEC0; border-radius: 4px; }
@@ -59,72 +37,23 @@
 </head>
 <body>
   <div id="root"></div>
-
   <script type="text/babel">
     const { useState, useEffect } = React;
 
     const COLORS = {
-      canvas: '#D4D8CA',
-      sheet: '#FDFCF7',
-      sheetAlt: '#F5F3EB',
-      ink: '#12130F',
-      inkMuted: '#68675C',
-      border: '#E2E0D4',
-      borderDark: '#C7C4B4',
-      accent: '#C93B2B',
-      accentSoft: '#FBECE9',
-      green: '#2F6F4E',
-      greenSoft: '#EBF4EE',
-      flagged: '#D97724',
-      flaggedSoft: '#FDF3E7',
+      canvas: '#D4D8CA', sheet: '#FDFCF7', sheetAlt: '#F5F3EB',
+      ink: '#12130F', inkMuted: '#68675C', border: '#E2E0D4',
+      borderDark: '#C7C4B4', accent: '#C93B2B', accentSoft: '#FBECE9',
+      green: '#2F6F4E', greenSoft: '#EBF4EE', flagged: '#D97724', flaggedSoft: '#FDF3E7',
     };
 
-    const DEFAULT_SET_NAME = 'Comprehensive Science & Aptitude';
+    const DEFAULT_SET_NAME = 'General Science & Aptitude';
     const DEFAULT_QUESTIONS = [
-      {
-        text: 'Identify the ray path that correctly obeys Snell’s Law when light travels from air into a denser glass slab:',
-        image: 'https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=60',
-        options: ['Bends away from the normal', 'Bends towards the normal', 'Passes straight without deviation', 'Reflects completely at 90°'],
-        correct: 1
-      },
-      {
-        text: 'Which organelle in plant cells is primarily responsible for photosynthesis and energy conversion?',
-        image: 'https://images.unsplash.com/photo-1530595467537-0b5996c41f2d?w=600&auto=format&fit=crop&q=60',
-        options: ['Mitochondria', 'Chloroplast', 'Ribosome', 'Golgi Apparatus'],
-        correct: 1
-      },
-      {
-        text: 'In the periodic table, what is the chemical symbol for the precious element Gold?',
-        options: ['Ag', 'Au', 'Fe', 'Pt'],
-        correct: 1
-      },
-      {
-        text: 'Look at the gear mechanism: If Gear A rotates clockwise, in which direction does Gear B rotate?',
-        image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=60',
-        options: ['Clockwise', 'Counter-Clockwise', 'Remains stationary', 'Oscillates back and forth'],
-        correct: 1
-      },
-      {
-        text: 'What is the primary greenhouse gas absorbed by flora to balance the global carbon cycle?',
-        options: ['Methane', 'Nitrous Oxide', 'Carbon Dioxide', 'Sulfur Dioxide'],
-        correct: 2
-      },
-      {
-        text: 'What is the smallest natural prime number?',
-        options: ['0', '1', '2', '3'],
-        correct: 2
-      },
-      {
-        text: 'Which human organ acts as the central muscular pump distributing oxygenated blood?',
-        image: 'https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=600&auto=format&fit=crop&q=60',
-        options: ['Lungs', 'Heart', 'Liver', 'Kidneys'],
-        correct: 1
-      },
-      {
-        text: 'If a triangle has angles measuring 50° and 60°, what is the magnitude of the third angle?',
-        options: ['60°', '70°', '80°', '90°'],
-        correct: 1
-      }
+      { text: 'Which organelle in plant cells is primarily responsible for photosynthesis?', options: ['Mitochondria', 'Chloroplast', 'Ribosome', 'Golgi Body'], correct: 1 },
+      { text: 'What is the chemical symbol for the element Gold?', options: ['Ag', 'Au', 'Fe', 'Pt'], correct: 1 },
+      { text: 'What is the smallest positive prime number?', options: ['0', '1', '2', '3'], correct: 2 },
+      { text: 'Which gas do green plants absorb from the atmosphere for photosynthesis?', options: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'], correct: 2 },
+      { text: 'If a triangle has angles of 50° and 60°, what is the measure of the third angle?', options: ['60°', '70°', '80°', '90°'], correct: 1 }
     ];
 
     function formatTime(totalSeconds) {
@@ -133,11 +62,7 @@
       const sec = s % 60;
       return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
     }
-
-    function letterFor(i) {
-      return ['A', 'B', 'C', 'D', 'E'][i] || '';
-    }
-
+    function letterFor(i) { return ['A', 'B', 'C', 'D', 'E'][i] || ''; }
     function uniqueName(base, existing) {
       const name = base.trim();
       if (!existing[name]) return name;
@@ -150,9 +75,7 @@
       const json = JSON.stringify({ name, questions });
       const bytes = new TextEncoder().encode(json);
       let binary = '';
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
       return encodeURIComponent(btoa(binary));
     }
 
@@ -162,22 +85,14 @@
         if (cleanHash.startsWith('#')) cleanHash = cleanHash.substring(1);
         if (cleanHash.startsWith('quiz=')) cleanHash = cleanHash.replace('quiz=', '');
         if (!cleanHash) return null;
-        
         const decodedStr = decodeURIComponent(cleanHash);
         const binary = atob(decodedStr);
         const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         const json = new TextDecoder().decode(bytes);
         const parsed = JSON.parse(json);
-        
-        if (parsed.name && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
-          return parsed;
-        }
-      } catch (e) {
-        console.error('Decoding error:', e);
-      }
+        if (parsed.name && Array.isArray(parsed.questions) && parsed.questions.length > 0) return parsed;
+      } catch (e) { console.error('Decoding error:', e); }
       return null;
     }
 
@@ -188,12 +103,8 @@
         green: { bg: COLORS.greenSoft, text: COLORS.green, border: '#C7E4D3' },
         flagged: { bg: COLORS.flaggedSoft, text: COLORS.flagged, border: '#F7DDBE' },
       }[variant];
-
       return (
-        <span
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold font-mono-custom border"
-          style={{ background: styles.bg, color: styles.text, borderColor: styles.border }}
-        >
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold font-mono-custom border" style={{ background: styles.bg, color: styles.text, borderColor: styles.border }}>
           {children}
         </span>
       );
@@ -221,32 +132,18 @@
 
     function ShareModal({ quizName, shareUrl, onClose }) {
       const [copied, setCopied] = useState(false);
-
       const handleCopy = () => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareUrl).then(() => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2500);
-          }).catch(() => selectFallback());
-        } else {
-          selectFallback();
-        }
+          navigator.clipboard.writeText(shareUrl).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); }).catch(() => selectFallback());
+        } else { selectFallback(); }
       };
-
       const selectFallback = () => {
         const input = document.getElementById('share-link-input');
-        if (input) {
-          input.select();
-          input.setSelectionRange(0, 99999);
-          document.execCommand('copy');
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2500);
-        }
+        if (input) { input.select(); input.setSelectionRange(0, 99999); document.execCommand('copy'); setCopied(true); setTimeout(() => setCopied(false), 2500); }
       };
-
       return (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-2xl p-5 border bg-[#FDFCF7] paper-shadow animate-in fade-in zoom-in-95 duration-150" style={{ borderColor: COLORS.border }}>
+          <div className="w-full max-w-sm rounded-2xl p-5 border bg-[#FDFCF7] paper-shadow" style={{ borderColor: COLORS.border }}>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <span className="text-base">🔗</span>
@@ -254,38 +151,22 @@
               </div>
               <button type="button" onClick={onClose} className="p-1 text-[#8A887B] hover:text-[#12130F] font-bold text-sm">✕</button>
             </div>
-
             <p className="text-xs text-[#68675C] mb-3 leading-relaxed">
-              Anyone who clicks this link will have <strong className="text-[#12130F]">"{quizName}"</strong> automatically imported into their test center.
+              Anyone who opens this link will instantly import <strong className="text-[#12130F]">"{quizName}"</strong> onto their device.
             </p>
-
             <div className="relative mb-4">
-              <input
-                id="share-link-input"
-                readOnly
-                value={shareUrl}
-                onClick={(e) => e.target.select()}
-                className="w-full p-2.5 rounded-lg border text-xs font-mono-custom bg-[#F5F3EB] text-[#12130F] focus:outline-none"
-                style={{ borderColor: COLORS.borderDark }}
-              />
+              <input id="share-link-input" readOnly value={shareUrl} onClick={(e) => e.target.select()} className="w-full p-2.5 rounded-lg border text-xs font-mono-custom bg-[#F5F3EB] text-[#12130F] focus:outline-none" style={{ borderColor: COLORS.borderDark }} />
             </div>
-
-            <div className="flex gap-2">
-              <Button onClick={handleCopy} className="flex-1">
-                {copied ? '✓ Link Copied to Clipboard!' : 'Copy Shareable Link'}
-              </Button>
-            </div>
+            <Button onClick={handleCopy} className="w-full">
+              {copied ? '✓ Copied to Clipboard!' : 'Copy Shareable Link'}
+            </Button>
           </div>
         </div>
       );
     }
 
-    // -------------------------------------------------------------------------
-    // Screen: Home
-    // -------------------------------------------------------------------------
     function HomeScreen({ questionSets, history, expandedSet, setExpandedSet, timeLimitMinutes, setTimeLimitMinutes, onStart, onCreateNew, onDeleteRequest, onOpenShare }) {
       const names = Object.keys(questionSets);
-
       return (
         <div className="flex-1 min-h-0 flex flex-col">
           <div className="px-6 pt-7 pb-5 shrink-0 flex items-center justify-between border-b" style={{ borderColor: COLORS.border }}>
@@ -296,114 +177,61 @@
               </div>
               <h1 className="text-2xl font-bold tracking-tight mt-0.5" style={{ color: COLORS.ink }}>DsQuiz Examination</h1>
             </div>
-            <button
-              type="button"
-              onClick={onCreateNew}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all hover:bg-white flex items-center gap-1.5 shadow-sm active:scale-95"
-              style={{ background: COLORS.sheet, borderColor: COLORS.borderDark, color: COLORS.ink }}
-            >
+            <button type="button" onClick={onCreateNew} className="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all hover:bg-white flex items-center gap-1.5 shadow-sm active:scale-95" style={{ background: COLORS.sheet, borderColor: COLORS.borderDark, color: COLORS.ink }}>
               <span>+</span> Draft Paper
             </button>
           </div>
-
           <div className="flex-1 min-h-0 overflow-y-auto custom-scroll p-6 space-y-3.5">
             {names.map((name, idx) => {
               const qs = questionSets[name];
               const isOpen = expandedSet === name;
               const isDefault = name === DEFAULT_SET_NAME;
-
               return (
-                <div
-                  key={name}
-                  className={`rounded-xl transition-all duration-200 overflow-hidden border ${isOpen ? 'card-shadow-active bg-[#FAF9F3]' : 'card-shadow hover:border-[#B5B3A4] bg-white'}`}
-                  style={{ borderColor: isOpen ? COLORS.accent : COLORS.border }}
-                >
-                  <div
-                    onClick={() => setExpandedSet(isOpen ? null : name)}
-                    className="p-4 cursor-pointer flex items-start justify-between gap-3 select-none"
-                  >
+                <div key={name} className={`rounded-xl transition-all duration-200 overflow-hidden border ${isOpen ? 'card-shadow-active bg-[#FAF9F3]' : 'card-shadow hover:border-[#B5B3A4] bg-white'}`} style={{ borderColor: isOpen ? COLORS.accent : COLORS.border }}>
+                  <div onClick={() => setExpandedSet(isOpen ? null : name)} className="p-4 cursor-pointer flex items-start justify-between gap-3 select-none">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <Badge>Paper #{String(idx + 1).padStart(2, '0')}</Badge>
                         <span className="text-[11px] font-mono-custom text-[#8A887B]">{qs.length} Questions</span>
                       </div>
-                      <div className="font-serif-custom text-xl font-bold tracking-tight truncate" style={{ color: COLORS.ink }}>
-                        {name}
-                      </div>
+                      <div className="font-serif-custom text-xl font-bold tracking-tight truncate" style={{ color: COLORS.ink }}>{name}</div>
                     </div>
-
                     <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        type="button"
-                        onClick={() => onOpenShare(name)}
-                        className="px-2.5 py-1 text-xs font-semibold rounded-md border transition-colors hover:bg-[#EBE9DE] flex items-center gap-1"
-                        style={{ borderColor: COLORS.borderDark, background: COLORS.sheetAlt, color: COLORS.ink }}
-                      >
+                      <button type="button" onClick={() => onOpenShare(name)} className="px-2.5 py-1 text-xs font-semibold rounded-md border transition-colors hover:bg-[#EBE9DE] flex items-center gap-1" style={{ borderColor: COLORS.borderDark, background: COLORS.sheetAlt, color: COLORS.ink }}>
                         <svg className="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
                         Share
                       </button>
-
                       {!isDefault && (
-                        <button
-                          type="button"
-                          onClick={() => onDeleteRequest(name)}
-                          className="p-1 text-xs font-bold rounded-md transition-colors hover:text-red-600 hover:bg-red-50 text-[#8A887B]"
-                          title="Delete paper"
-                        >
-                          ✕
-                        </button>
+                        <button type="button" onClick={() => onDeleteRequest(name)} className="p-1 text-xs font-bold rounded-md transition-colors hover:text-red-600 hover:bg-red-50 text-[#8A887B]">✕</button>
                       )}
                     </div>
                   </div>
-
                   {isOpen && (
                     <div className="px-4 pb-4 pt-2 border-t" style={{ borderColor: COLORS.border }}>
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <span className="text-xs font-semibold font-mono-custom text-[#68675C]">Duration Limit:</span>
                         <div className="flex gap-1.5">
                           {[5, 10, 15, 0].map((m) => (
-                            <button
-                              key={m}
-                              type="button"
-                              onClick={() => setTimeLimitMinutes(m)}
-                              className="px-2.5 py-1 text-xs font-mono-custom rounded border transition-all font-semibold"
-                              style={{
-                                borderColor: timeLimitMinutes === m ? COLORS.accent : COLORS.borderDark,
-                                background: timeLimitMinutes === m ? COLORS.accent : 'transparent',
-                                color: timeLimitMinutes === m ? '#FFFFFF' : COLORS.ink,
-                              }}
-                            >
+                            <button key={m} type="button" onClick={() => setTimeLimitMinutes(m)} className="px-2.5 py-1 text-xs font-mono-custom rounded border transition-all font-semibold" style={{ borderColor: timeLimitMinutes === m ? COLORS.accent : COLORS.borderDark, background: timeLimitMinutes === m ? COLORS.accent : 'transparent', color: timeLimitMinutes === m ? '#FFFFFF' : COLORS.ink }}>
                               {m === 0 ? 'Untimed' : `${m}m`}
                             </button>
                           ))}
                         </div>
                       </div>
-
-                      <Button onClick={() => onStart(name)} className="w-full">
-                        Commence Test Paper →
-                      </Button>
+                      <Button onClick={() => onStart(name)} className="w-full">Commence Test Paper →</Button>
                     </div>
                   )}
                 </div>
               );
             })}
-
             {history.length > 0 && (
               <div className="pt-4">
-                <div className="text-xs font-mono-custom uppercase tracking-widest text-[#68675C] mb-2.5">
-                  Archived Results
-                </div>
+                <div className="text-xs font-mono-custom uppercase tracking-widest text-[#68675C] mb-2.5">Archived Results</div>
                 <div className="space-y-1.5">
                   {history.slice(-3).reverse().map((h, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between p-2.5 rounded-lg border text-xs"
-                      style={{ background: COLORS.sheet, borderColor: COLORS.border }}
-                    >
+                    <div key={i} className="flex items-center justify-between p-2.5 rounded-lg border text-xs" style={{ background: COLORS.sheet, borderColor: COLORS.border }}>
                       <span className="font-serif-custom text-sm font-semibold truncate mr-2 text-[#12130F]">{h.setName}</span>
-                      <Badge variant={h.percentage >= 50 ? 'green' : 'accent'}>
-                        {h.correct}/{h.total} ({h.percentage}%)
-                      </Badge>
+                      <Badge variant={h.percentage >= 50 ? 'green' : 'accent'}>{h.correct}/{h.total} ({h.percentage}%)</Badge>
                     </div>
                   ))}
                 </div>
@@ -413,123 +241,79 @@
         </div>
       );
     }
-
-    // -------------------------------------------------------------------------
-    // Screen: Create
-    // -------------------------------------------------------------------------
-    function CreateScreen({ draftSetName, setDraftSetName, draftQuestions, qText, setQText, qImage, setQImage, qOptions, setQOptions, qCorrect, setQCorrect, onAddManual, onRemoveDraft, onSave, onCancel }) {
+        function CreateScreen({ draftSetName, setDraftSetName, draftQuestions, qText, setQText, qImage, setQImage, qOptions, setQOptions, qCorrect, setQCorrect, onAddManual, onRemoveDraft, onSave, onCancel }) {
       return (
         <div className="flex-1 min-h-0 flex flex-col">
           <div className="px-6 pt-6 pb-4 flex items-center justify-between border-b" style={{ borderColor: COLORS.border }}>
             <div>
               <h2 className="text-lg font-bold tracking-tight" style={{ color: COLORS.ink }}>Draft New Question Sheet</h2>
-              <p className="text-xs text-[#68675C]">Create questions with optional photo/diagram links</p>
+              <p className="text-xs text-[#68675C]">Create questions and attach diagrams/photos</p>
             </div>
-            <button
-              type="button"
-              onClick={onCancel}
-              className="text-xs font-semibold px-2.5 py-1 rounded border hover:bg-white"
-              style={{ borderColor: COLORS.borderDark, color: COLORS.inkMuted }}
-            >
-              Cancel
-            </button>
+            <button type="button" onClick={onCancel} className="text-xs font-semibold px-2.5 py-1 rounded border hover:bg-white" style={{ borderColor: COLORS.borderDark, color: COLORS.inkMuted }}>Cancel</button>
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto custom-scroll p-6 space-y-4">
             <div>
               <label className="block text-xs font-mono-custom uppercase tracking-wider text-[#68675C] mb-1.5 font-bold">Paper Title</label>
-              <input
-                value={draftSetName}
-                onChange={(e) => setDraftSetName(e.target.value)}
-                placeholder="e.g. Science Chapter 4 Revision"
-                className="w-full px-3.5 py-2.5 rounded-lg border text-sm font-serif-custom bg-white focus:outline-none focus:ring-2 focus:ring-[#C93B2B]/20"
-                style={{ borderColor: COLORS.borderDark, color: COLORS.ink }}
-              />
+              <input value={draftSetName} onChange={(e) => setDraftSetName(e.target.value)} placeholder="e.g. Science Chapter 4 Revision" className="w-full px-3.5 py-2.5 rounded-lg border text-sm font-serif-custom bg-white focus:outline-none focus:ring-2 focus:ring-[#C93B2B]/20" style={{ borderColor: COLORS.borderDark, color: COLORS.ink }} />
             </div>
 
             <div className="p-4 rounded-xl border bg-white card-shadow space-y-3" style={{ borderColor: COLORS.border }}>
               <div className="text-xs font-mono-custom uppercase tracking-wider text-[#68675C] font-bold">Question Formulation</div>
-              
-                             <textarea
-                value={qText}
-                onChange={(e) => setQText(e.target.value)}
-                rows={2}
-                placeholder="Type the question prompt..."
-                className="w-full p-2.5 rounded-lg border text-sm font-serif-custom bg-[#FAF9F3] focus:outline-none focus:ring-1 focus:ring-[#C93B2B] resize-none"
-                style={{ borderColor: COLORS.border, color: COLORS.ink }}
-              />
+              <textarea value={qText} onChange={(e) => setQText(e.target.value)} rows={2} placeholder="Type the question prompt..." className="w-full p-2.5 rounded-lg border text-sm font-serif-custom bg-[#FAF9F3] focus:outline-none focus:ring-1 focus:ring-[#C93B2B] resize-none" style={{ borderColor: COLORS.border, color: COLORS.ink }} />
 
-              <input
-                value={qImage}
-                onChange={(e) => setQImage(e.target.value)}
-                placeholder="Image / Diagram URL (Optional)"
-                className="w-full px-3 py-2 rounded-lg border text-xs bg-[#FAF9F3] font-mono-custom focus:outline-none"
-                style={{ borderColor: COLORS.border, color: COLORS.ink }}
-              />
+              <div className="flex items-center gap-2">
+                <input type="file" accept="image/*" id="question-photo-upload" className="hidden" onChange={(e) => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => setQImage(reader.result);
+                    reader.readAsDataURL(file);
+                  }
+                }} />
+                <label htmlFor="question-photo-upload" className="px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer bg-[#FAF9F3] hover:bg-white text-[#12130F] flex items-center gap-1.5 transition-colors" style={{ borderColor: COLORS.borderDark }}>
+                  <span>📷</span> {qImage ? 'Change Photo' : 'Upload Photo from Gallery'}
+                </label>
+                {qImage && (
+                  <button type="button" onClick={() => setQImage('')} className="text-xs text-red-600 font-semibold hover:underline">Remove</button>
+                )}
+              </div>
+
+              {qImage && (
+                <div className="rounded-lg border overflow-hidden bg-[#FAF9F3] p-1 flex justify-center" style={{ borderColor: COLORS.border }}>
+                  <img src={qImage} alt="Uploaded preview" className="max-h-36 object-contain rounded" />
+                </div>
+              )}
 
               <div>
-                <div className="text-[11px] text-[#68675C] mb-2 font-medium">Mark the correct option bubble:</div>
+                <div className="text-[11px] text-[#68675C] mb-2 font-medium">Mark correct option bubble:</div>
                 <div className="space-y-2">
                   {qOptions.map((opt, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setQCorrect(i)}
-                        className="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-mono-custom font-bold shrink-0 transition-all"
-                        style={{
-                          borderColor: qCorrect === i ? COLORS.green : COLORS.borderDark,
-                          background: qCorrect === i ? COLORS.green : 'transparent',
-                          color: qCorrect === i ? '#FFFFFF' : COLORS.inkMuted,
-                        }}
-                      >
+                      <button type="button" onClick={() => setQCorrect(i)} className="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-mono-custom font-bold shrink-0 transition-all" style={{ borderColor: qCorrect === i ? COLORS.green : COLORS.borderDark, background: qCorrect === i ? COLORS.green : 'transparent', color: qCorrect === i ? '#FFFFFF' : COLORS.inkMuted }}>
                         {letterFor(i)}
                       </button>
-                      <input
-                        value={opt}
-                        onChange={(e) => setQOptions(qOptions.map((o, idx) => (idx === i ? e.target.value : o)))}
-                        placeholder={`Option ${letterFor(i)}`}
-                        className="flex-1 px-3 py-1.5 rounded-lg border text-xs bg-[#FAF9F3] focus:outline-none"
-                        style={{ borderColor: COLORS.border, color: COLORS.ink }}
-                      />
+                      <input value={opt} onChange={(e) => setQOptions(qOptions.map((o, idx) => (idx === i ? e.target.value : o)))} placeholder={`Option ${letterFor(i)}`} className="flex-1 px-3 py-1.5 rounded-lg border text-xs bg-[#FAF9F3] focus:outline-none" style={{ borderColor: COLORS.border, color: COLORS.ink }} />
                     </div>
                   ))}
                 </div>
               </div>
 
-              <Button
-                variant="secondary"
-                onClick={onAddManual}
-                disabled={!qText.trim() || qOptions.some((o) => !o.trim())}
-                className="w-full mt-2 text-xs"
-              >
+              <Button variant="secondary" onClick={onAddManual} disabled={!qText.trim() || qOptions.some((o) => !o.trim())} className="w-full mt-2 text-xs">
                 + Add Question
               </Button>
             </div>
 
             {draftQuestions.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs font-mono-custom uppercase tracking-wider text-[#68675C] font-bold">
-                  Questions Added ({draftQuestions.length})
-                </div>
+                <div className="text-xs font-mono-custom uppercase tracking-wider text-[#68675C] font-bold">Questions Added ({draftQuestions.length})</div>
                 {draftQuestions.map((q, i) => (
-                  <div
-                    key={i}
-                    className="flex items-start justify-between gap-2 p-3 rounded-lg border bg-white"
-                    style={{ borderColor: COLORS.border }}
-                  >
+                  <div key={i} className="flex items-start justify-between gap-2 p-3 rounded-lg border bg-white" style={{ borderColor: COLORS.border }}>
                     <div className="min-w-0">
-                      <div className="font-serif-custom text-sm font-semibold truncate text-[#12130F]">{i + 1}. {q.text}</div>
-                      <div className="text-xs text-[#2F6F4E] mt-0.5 font-medium">
-                        Answer: {letterFor(q.correct)}. {q.options[q.correct]}
-                      </div>
+                      <div className="font-serif-custom text-sm font-semibold truncate text-[#12130F]">{i + 1}. {q.text} {q.image && '📷'}</div>
+                      <div className="text-xs text-[#2F6F4E] mt-0.5 font-medium">Answer: {letterFor(q.correct)}. {q.options[q.correct]}</div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveDraft(i)}
-                      className="p-1 text-xs text-[#8A887B] hover:text-red-600 font-bold"
-                    >
-                      ✕
-                    </button>
+                    <button type="button" onClick={() => onRemoveDraft(i)} className="p-1 text-xs text-[#8A887B] hover:text-red-600 font-bold">✕</button>
                   </div>
                 ))}
               </div>
@@ -537,11 +321,7 @@
           </div>
 
           <div className="p-4 border-t bg-[#FAF9F3] shrink-0" style={{ borderColor: COLORS.border }}>
-            <Button
-              onClick={onSave}
-              disabled={!draftSetName.trim() || draftQuestions.length === 0}
-              className="w-full"
-            >
+            <Button onClick={onSave} disabled={!draftSetName.trim() || draftQuestions.length === 0} className="w-full">
               Save Test Paper ({draftQuestions.length} Items)
             </Button>
           </div>
@@ -549,9 +329,6 @@
       );
     }
 
-    // -------------------------------------------------------------------------
-    // Screen: Test Taking
-    // -------------------------------------------------------------------------
     function TestScreen({ setName, questions, currentIndex, answers, marked, timeLimitMinutes, timeRemaining, onSelect, onClear, onToggleMark, onPrev, onNext, onExitRequest, onSubmitRequest }) {
       const q = questions[currentIndex];
       const total = questions.length;
@@ -563,61 +340,30 @@
       return (
         <div className="flex-1 min-h-0 flex flex-col">
           <div className="px-6 py-4 border-b flex items-center justify-between shrink-0 bg-[#FAF9F3]" style={{ borderColor: COLORS.border }}>
-            <button
-              type="button"
-              onClick={onExitRequest}
-              className="text-xs font-semibold px-2.5 py-1 rounded border text-[#68675C] hover:bg-white"
-              style={{ borderColor: COLORS.borderDark }}
-            >
-              ← Exit
-            </button>
-
+            <button type="button" onClick={onExitRequest} className="text-xs font-semibold px-2.5 py-1 rounded border text-[#68675C] hover:bg-white" style={{ borderColor: COLORS.borderDark }}>← Exit</button>
             {timeLimitMinutes > 0 ? (
-              <div
-                className="px-3 py-1 rounded-full font-mono-custom text-xs font-bold border transition-colors flex items-center gap-1.5"
-                style={{
-                  borderColor: urgent ? COLORS.accent : COLORS.borderDark,
-                  background: urgent ? COLORS.accentSoft : '#FFFFFF',
-                  color: urgent ? COLORS.accent : COLORS.ink,
-                }}
-              >
+              <div className="px-3 py-1 rounded-full font-mono-custom text-xs font-bold border transition-colors flex items-center gap-1.5" style={{ borderColor: urgent ? COLORS.accent : COLORS.borderDark, background: urgent ? COLORS.accentSoft : '#FFFFFF', color: urgent ? COLORS.accent : COLORS.ink }}>
                 <span>⏱</span> {formatTime(timeRemaining)}
               </div>
             ) : (
               <Badge>Untimed Mode</Badge>
             )}
-
-            <div className="text-xs font-mono-custom font-bold text-[#68675C]">
-              {Object.keys(answers).length} / {total} Done
-            </div>
+            <div className="text-xs font-mono-custom font-bold text-[#68675C]">{Object.keys(answers).length} / {total} Done</div>
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto custom-scroll p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono-custom uppercase tracking-wider text-[#68675C] font-bold">
-                Question {String(currentIndex + 1).padStart(2, '0')} of {String(total).padStart(2, '0')}
-              </span>
-              <button
-                type="button"
-                onClick={onToggleMark}
-                className="text-xs font-mono-custom font-bold px-2.5 py-1 rounded border transition-all flex items-center gap-1"
-                style={{
-                  borderColor: isMarked ? COLORS.flagged : COLORS.borderDark,
-                  background: isMarked ? COLORS.flaggedSoft : 'transparent',
-                  color: isMarked ? COLORS.flagged : COLORS.inkMuted,
-                }}
-              >
+              <span className="text-xs font-mono-custom uppercase tracking-wider text-[#68675C] font-bold">Question {String(currentIndex + 1).padStart(2, '0')} of {String(total).padStart(2, '0')}</span>
+              <button type="button" onClick={onToggleMark} className="text-xs font-mono-custom font-bold px-2.5 py-1 rounded border transition-all flex items-center gap-1" style={{ borderColor: isMarked ? COLORS.flagged : COLORS.borderDark, background: isMarked ? COLORS.flaggedSoft : 'transparent', color: isMarked ? COLORS.flagged : COLORS.inkMuted }}>
                 <span>⚑</span> {isMarked ? 'Flagged' : 'Flag'}
               </button>
             </div>
 
-            <div className="font-serif-custom text-xl leading-snug font-semibold" style={{ color: COLORS.ink }}>
-              {q.text}
-            </div>
+            <div className="font-serif-custom text-xl leading-snug font-semibold" style={{ color: COLORS.ink }}>{q.text}</div>
 
             {q.image && (
-              <div className="rounded-xl overflow-hidden border card-shadow my-2 max-h-48 bg-[#F4F2E8] flex items-center justify-center">
-                <img src={q.image} alt="Question diagram" className="w-full h-full object-cover max-h-48" />
+              <div className="rounded-xl overflow-hidden border my-2 bg-[#FAF9F3] p-1 flex items-center justify-center max-h-56" style={{ borderColor: COLORS.border }}>
+                <img src={q.image} alt="Question diagram" className="max-h-52 object-contain rounded-lg w-full" />
               </div>
             )}
 
@@ -625,25 +371,8 @@
               {q.options.map((opt, idx) => {
                 const isChosen = selected === idx;
                 return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => onSelect(idx)}
-                    className="w-full text-left p-3.5 rounded-xl border flex items-center gap-3.5 transition-all duration-150 active:scale-[0.99]"
-                    style={{
-                      borderColor: isChosen ? COLORS.ink : COLORS.border,
-                      background: isChosen ? '#F2EFEB' : '#FFFFFF',
-                      boxShadow: isChosen ? '0 0 0 1px #12130F' : '0 2px 6px rgba(0,0,0,0.02)',
-                    }}
-                  >
-                    <div
-                      className="w-7 h-7 rounded-full border-2 flex items-center justify-center font-mono-custom text-xs font-bold shrink-0 transition-colors"
-                      style={{
-                        borderColor: isChosen ? COLORS.ink : COLORS.borderDark,
-                        background: isChosen ? COLORS.ink : 'transparent',
-                        color: isChosen ? '#FFFFFF' : COLORS.inkMuted,
-                      }}
-                    >
+                  <button key={idx} type="button" onClick={() => onSelect(idx)} className="w-full text-left p-3.5 rounded-xl border flex items-center gap-3.5 transition-all duration-150 active:scale-[0.99]" style={{ borderColor: isChosen ? COLORS.ink : COLORS.border, background: isChosen ? '#F2EFEB' : '#FFFFFF', boxShadow: isChosen ? '0 0 0 1px #12130F' : '0 2px 6px rgba(0,0,0,0.02)' }}>
+                    <div className="w-7 h-7 rounded-full border-2 flex items-center justify-center font-mono-custom text-xs font-bold shrink-0 transition-colors" style={{ borderColor: isChosen ? COLORS.ink : COLORS.borderDark, background: isChosen ? COLORS.ink : 'transparent', color: isChosen ? '#FFFFFF' : COLORS.inkMuted }}>
                       {letterFor(idx)}
                     </div>
                     <div className="font-serif-custom text-base leading-tight text-[#12130F]">{opt}</div>
@@ -654,71 +383,37 @@
 
             {selected !== undefined && (
               <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={onClear}
-                  className="text-xs text-[#8A887B] hover:text-[#12130F] underline font-medium"
-                >
-                  Clear selection
-                </button>
+                <button type="button" onClick={onClear} className="text-xs text-[#8A887B] hover:text-[#12130F] underline font-medium">Reset choice</button>
               </div>
             )}
           </div>
 
           <div className="p-4 border-t bg-[#FAF9F3] shrink-0 flex items-center gap-3" style={{ borderColor: COLORS.border }}>
-            <Button
-              variant="secondary"
-              onClick={onPrev}
-              disabled={currentIndex === 0}
-              className="px-4"
-            >
-              ← Prev
-            </Button>
-
+            <Button variant="secondary" onClick={onPrev} disabled={currentIndex === 0} className="px-4">← Prev</Button>
             {isLast ? (
-              <Button onClick={onSubmitRequest} className="flex-1">
-                Submit Test Sheet ✓
-              </Button>
+              <Button onClick={onSubmitRequest} className="flex-1">Submit Sheet ✓</Button>
             ) : (
-              <Button onClick={onNext} className="flex-1">
-                Next Item →
-              </Button>
+              <Button onClick={onNext} className="flex-1">Next Item →</Button>
             )}
           </div>
         </div>
       );
-    }
-        // -------------------------------------------------------------------------
-    // Screen: Results
-    // -------------------------------------------------------------------------
+            }
         function ResultsScreen({ setName, questions, answers, timeSpentSeconds, onRetake, onHome }) {
       const [filter, setFilter] = useState('all');
-
-      let score = 0;
-      let incorrect = 0;
-      let skipped = 0;
-
+      let score = 0, incorrect = 0, skipped = 0;
       questions.forEach((q, i) => {
         const userAns = answers[i];
-        if (userAns === undefined) {
-          skipped++;
-        } else if (userAns === q.correct) {
-          score++;
-        } else {
-          incorrect++;
-        }
+        if (userAns === undefined) skipped++;
+        else if (userAns === q.correct) score++;
+        else incorrect++;
       });
-
       const total = questions.length;
       const percentage = Math.round((score / total) * 100);
       const avgTimePerQ = total > 0 ? Math.round(timeSpentSeconds / total) : 0;
-
       let gradeStatus = { text: 'NEEDS REVISION', color: COLORS.accent, bg: COLORS.accentSoft };
-      if (percentage >= 80) {
-        gradeStatus = { text: 'MASTERY ACHIEVED', color: COLORS.green, bg: COLORS.greenSoft };
-      } else if (percentage >= 50) {
-        gradeStatus = { text: 'COMPETENT / PASS', color: COLORS.flagged, bg: COLORS.flaggedSoft };
-      }
+      if (percentage >= 80) gradeStatus = { text: 'MASTERY ACHIEVED', color: COLORS.green, bg: COLORS.greenSoft };
+      else if (percentage >= 50) gradeStatus = { text: 'COMPETENT / PASS', color: COLORS.flagged, bg: COLORS.flaggedSoft };
 
       const filteredQuestions = questions.map((q, idx) => ({ q, idx })).filter(({ q, idx }) => {
         const ans = answers[idx];
@@ -729,160 +424,98 @@
 
       return (
         <div className="flex-1 min-h-0 flex flex-col">
-          {/* Header */}
           <div className="px-6 pt-6 pb-4 border-b flex items-center justify-between shrink-0" style={{ borderColor: COLORS.border }}>
             <div>
               <span className="text-[10px] font-mono-custom uppercase tracking-widest text-[#68675C] font-bold">Diagnostic Evaluation</span>
               <h1 className="font-serif-custom text-xl font-bold mt-0.5 truncate max-w-[240px]" style={{ color: COLORS.ink }}>{setName}</h1>
             </div>
-            <div
-              className="mcq-stamp px-2.5 py-1 font-mono-custom text-[10px] font-black uppercase tracking-wider"
-              style={{ color: gradeStatus.color, borderColor: gradeStatus.color, background: gradeStatus.bg }}
-            >
+            <div className="mcq-stamp px-2.5 py-1 font-mono-custom text-[10px] font-black uppercase tracking-wider" style={{ color: gradeStatus.color, borderColor: gradeStatus.color, background: gradeStatus.bg }}>
               {gradeStatus.text}
             </div>
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto custom-scroll p-5 space-y-4">
-            {/* Analytics Grid */}
             <div className="grid grid-cols-2 gap-2.5">
               <div className="p-3.5 rounded-xl border bg-white card-shadow" style={{ borderColor: COLORS.border }}>
                 <span className="text-[10px] font-mono-custom uppercase tracking-wider text-[#68675C] font-bold">Accuracy</span>
-                <div className="text-2xl font-extrabold font-mono-custom mt-0.5" style={{ color: percentage >= 50 ? COLORS.green : COLORS.accent }}>
-                  {percentage}%
-                </div>
+                <div className="text-2xl font-extrabold font-mono-custom mt-0.5" style={{ color: percentage >= 50 ? COLORS.green : COLORS.accent }}>{percentage}%</div>
                 <div className="text-[11px] text-[#8A887B] font-mono-custom mt-0.5">{score} of {total} correct</div>
               </div>
-
               <div className="p-3.5 rounded-xl border bg-white card-shadow" style={{ borderColor: COLORS.border }}>
                 <span className="text-[10px] font-mono-custom uppercase tracking-wider text-[#68675C] font-bold">Pacing</span>
-                <div className="text-2xl font-extrabold font-mono-custom mt-0.5 text-[#12130F]">
-                  {formatTime(timeSpentSeconds)}
-                </div>
+                <div className="text-2xl font-extrabold font-mono-custom mt-0.5 text-[#12130F]">{formatTime(timeSpentSeconds)}</div>
                 <div className="text-[11px] text-[#8A887B] font-mono-custom mt-0.5">~{avgTimePerQ}s per item</div>
               </div>
             </div>
 
-            {/* Score Breakdown Bar */}
             <div className="p-3.5 rounded-xl border bg-[#FAF9F3] flex items-center justify-around text-center" style={{ borderColor: COLORS.border }}>
-              <div>
-                <div className="text-xs font-mono-custom font-bold text-[#2F6F4E]">✓ {score}</div>
-                <div className="text-[10px] text-[#68675C] font-mono-custom uppercase">Correct</div>
-              </div>
+              <div><div className="text-xs font-mono-custom font-bold text-[#2F6F4E]">✓ {score}</div><div className="text-[10px] text-[#68675C] font-mono-custom uppercase">Correct</div></div>
               <div className="w-[1px] h-6 bg-[#D8D6C7]" />
-              <div>
-                <div className="text-xs font-mono-custom font-bold text-[#C93B2B]">✕ {incorrect}</div>
-                <div className="text-[10px] text-[#68675C] font-mono-custom uppercase">Wrong</div>
-              </div>
+              <div><div className="text-xs font-mono-custom font-bold text-[#C93B2B]">✕ {incorrect}</div><div className="text-[10px] text-[#68675C] font-mono-custom uppercase">Wrong</div></div>
               <div className="w-[1px] h-6 bg-[#D8D6C7]" />
-              <div>
-                <div className="text-xs font-mono-custom font-bold text-[#8A887B]">⊘ {skipped}</div>
-                <div className="text-[10px] text-[#68675C] font-mono-custom uppercase">Skipped</div>
-              </div>
+              <div><div className="text-xs font-mono-custom font-bold text-[#8A887B]">⊘ {skipped}</div><div className="text-[10px] text-[#68675C] font-mono-custom uppercase">Skipped</div></div>
             </div>
 
-            {/* Filter Buttons */}
             <div className="flex items-center justify-between pt-1">
               <span className="text-xs font-mono-custom uppercase tracking-wider text-[#68675C] font-bold">Item Review</span>
               <div className="flex gap-1">
-                {[
-                  { id: 'all', label: 'All' },
-                  { id: 'incorrect', label: 'Missed' },
-                  { id: 'correct', label: 'Correct' }
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setFilter(tab.id)}
-                    className="px-2.5 py-1 text-[11px] font-mono-custom font-bold rounded border transition-all"
-                    style={{
-                      borderColor: filter === tab.id ? COLORS.ink : COLORS.borderDark,
-                      background: filter === tab.id ? COLORS.ink : 'transparent',
-                      color: filter === tab.id ? '#FFFFFF' : COLORS.inkMuted,
-                    }}
-                  >
+                {[{ id: 'all', label: 'All' }, { id: 'incorrect', label: 'Missed' }, { id: 'correct', label: 'Correct' }].map((tab) => (
+                  <button key={tab.id} type="button" onClick={() => setFilter(tab.id)} className="px-2.5 py-1 text-[11px] font-mono-custom font-bold rounded border transition-all" style={{ borderColor: filter === tab.id ? COLORS.ink : COLORS.borderDark, background: filter === tab.id ? COLORS.ink : 'transparent', color: filter === tab.id ? '#FFFFFF' : COLORS.inkMuted }}>
                     {tab.label}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Question Breakdown List */}
             <div className="space-y-2.5">
-              {filteredQuestions.length === 0 ? (
-                <div className="p-4 text-center text-xs font-mono-custom text-[#8A887B] border rounded-xl bg-white" style={{ borderColor: COLORS.border }}>
-                  No questions match this filter.
-                </div>
-              ) : (
-                filteredQuestions.map(({ q, idx }) => {
-                  const ans = answers[idx];
-                  const isCorrect = ans === q.correct;
-                  const isUnanswered = ans === undefined;
-
-                  return (
-                    <div
-                      key={idx}
-                      className="p-3.5 rounded-xl border bg-white card-shadow space-y-2 text-xs"
-                      style={{ borderColor: isCorrect ? '#D3E7DB' : (isUnanswered ? '#E2E0D4' : '#F4D3CF') }}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="font-serif-custom text-sm font-semibold text-[#12130F] leading-snug">
-                          {idx + 1}. {q.text}
-                        </div>
-                        <span
-                          className="px-2 py-0.5 rounded text-[10px] font-mono-custom font-bold shrink-0 border"
-                          style={{
-                            borderColor: isCorrect ? '#C7E4D3' : '#F4C8C2',
-                            background: isCorrect ? '#EBF4EE' : '#FBECE9',
-                            color: isCorrect ? COLORS.green : COLORS.accent,
-                          }}
-                        >
-                          {isCorrect ? 'Correct' : (isUnanswered ? 'Skipped' : 'Wrong')}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-col gap-1 pt-1 font-mono-custom text-[11px]">
-                        <div className="flex items-center gap-1.5" style={{ color: isCorrect ? COLORS.green : COLORS.accent }}>
-                          <span>Submitted:</span>
-                          <span className="font-semibold">{isUnanswered ? 'None (Omitted)' : `${letterFor(ans)}. ${q.options[ans]}`}</span>
-                        </div>
-                        {!isCorrect && (
-                          <div className="flex items-center gap-1.5 text-[#2F6F4E]">
-                            <span>Correct Key:</span>
-                            <span className="font-semibold">{letterFor(q.correct)}. {q.options[q.correct]}</span>
-                          </div>
-                        )}
-                      </div>
+              {filteredQuestions.map(({ q, idx }) => {
+                const ans = answers[idx];
+                const isCorrect = ans === q.correct;
+                const isUnanswered = ans === undefined;
+                return (
+                  <div key={idx} className="p-3.5 rounded-xl border bg-white card-shadow space-y-2 text-xs" style={{ borderColor: isCorrect ? '#D3E7DB' : (isUnanswered ? '#E2E0D4' : '#F4D3CF') }}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="font-serif-custom text-sm font-semibold text-[#12130F] leading-snug">{idx + 1}. {q.text}</div>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono-custom font-bold shrink-0 border" style={{ borderColor: isCorrect ? '#C7E4D3' : '#F4C8C2', background: isCorrect ? '#EBF4EE' : '#FBECE9', color: isCorrect ? COLORS.green : COLORS.accent }}>
+                        {isCorrect ? 'Correct' : (isUnanswered ? 'Skipped' : 'Wrong')}
+                      </span>
                     </div>
-                  );
-                })
-              )}
+                    {q.image && (
+                      <div className="rounded-lg overflow-hidden border p-1 bg-[#FAF9F3] max-h-32 flex justify-center" style={{ borderColor: COLORS.border }}>
+                        <img src={q.image} alt="Review diagram" className="max-h-28 object-contain rounded" />
+                      </div>
+                    )}
+                    <div className="flex flex-col gap-1 pt-1 font-mono-custom text-[11px]">
+                      <div className="flex items-center gap-1.5" style={{ color: isCorrect ? COLORS.green : COLORS.accent }}>
+                        <span>Submitted:</span>
+                        <span className="font-semibold">{isUnanswered ? 'None (Omitted)' : `${letterFor(ans)}. ${q.options[ans]}`}</span>
+                      </div>
+                      {!isCorrect && (
+                        <div className="flex items-center gap-1.5 text-[#2F6F4E]">
+                          <span>Correct Key:</span>
+                          <span className="font-semibold">{letterFor(q.correct)}. ${q.options[q.correct]}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Footer Actions */}
           <div className="p-4 border-t bg-[#FAF9F3] shrink-0 flex gap-2" style={{ borderColor: COLORS.border }}>
-            <Button variant="secondary" onClick={onHome} className="flex-1">
-              Index
-            </Button>
-            <Button onClick={onRetake} className="flex-1">
-              Retake Paper
-            </Button>
+            <Button variant="secondary" onClick={onHome} className="flex-1">Index</Button>
+            <Button onClick={onRetake} className="flex-1">Retake Paper</Button>
           </div>
         </div>
-    
-        
       );
     }
 
-    // -------------------------------------------------------------------------
-    // Top-Level Application
-    // -------------------------------------------------------------------------
     function DsQuiz() {
       const [screen, setScreen] = useState('home');
       const [questionSets, setQuestionSets] = useState(() => {
         try {
-          const saved = localStorage.getItem('dsquiz_papers_v5');
+          const saved = localStorage.getItem('dsquiz_papers_v7');
           return saved ? JSON.parse(saved) : { [DEFAULT_SET_NAME]: DEFAULT_QUESTIONS };
         } catch (e) {
           return { [DEFAULT_SET_NAME]: DEFAULT_QUESTIONS };
@@ -910,11 +543,7 @@
       const [qCorrect, setQCorrect] = useState(0);
 
       useEffect(() => {
-        try {
-          localStorage.setItem('dsquiz_papers_v5', JSON.stringify(questionSets));
-        } catch (e) {
-          console.error(e);
-        }
+        try { localStorage.setItem('dsquiz_papers_v7', JSON.stringify(questionSets)); } catch (e) { console.error(e); }
       }, [questionSets]);
 
       useEffect(() => {
@@ -922,10 +551,7 @@
           if (window.location.hash && window.location.hash.length > 5) {
             const imported = decodeQuizFromUrl(window.location.hash);
             if (imported) {
-              setQuestionSets((prev) => {
-                const uniqueTitle = uniqueName(imported.name, prev);
-                return { ...prev, [uniqueTitle]: imported.questions };
-              });
+              setQuestionSets((prev) => ({ ...prev, [uniqueName(imported.name, prev)]: imported.questions }));
               setExpandedSet(imported.name);
               setImportedToast(`Imported "${imported.name}" successfully!`);
               setTimeout(() => setImportedToast(''), 4500);
@@ -933,7 +559,6 @@
             }
           }
         };
-
         checkHash();
         window.addEventListener('hashchange', checkHash);
         return () => window.removeEventListener('hashchange', checkHash);
@@ -946,11 +571,7 @@
             setTimeSpentSeconds((s) => s + 1);
             if (timeLimitMinutes > 0) {
               setTimeRemaining((prev) => {
-                if (prev <= 1) {
-                  clearInterval(timer);
-                  handleFinalSubmit();
-                  return 0;
-                }
+                if (prev <= 1) { clearInterval(timer); handleFinalSubmit(); return 0; }
                 return prev - 1;
               });
             }
@@ -974,7 +595,6 @@
         let score = 0;
         qs.forEach((q, i) => { if (answers[i] === q.correct) score++; });
         const percentage = Math.round((score / qs.length) * 100);
-
         setHistory((prev) => [...prev, { setName: activeSetName, score, total: qs.length, percentage }]);
         setScreen('results');
       };
@@ -983,12 +603,7 @@
         if (!qText.trim() || qOptions.some((o) => !o.trim())) return;
         setDraftQuestions((prev) => [
           ...prev,
-          { 
-            text: qText.trim(), 
-            image: qImage.trim() || undefined,
-            options: qOptions.map((o) => o.trim()), 
-            correct: qCorrect 
-          },
+          { text: qText.trim(), image: qImage || undefined, options: qOptions.map((o) => o.trim()), correct: qCorrect },
         ]);
         setQText('');
         setQImage('');
@@ -1016,104 +631,26 @@
 
       return (
         <div className="min-h-screen flex items-center justify-center p-3 sm:p-6">
-          <div
-            className="w-full max-w-md h-[92vh] max-h-[760px] flex flex-col rounded-2xl paper-shadow border relative overflow-hidden"
-            style={{ background: COLORS.sheet, borderColor: COLORS.border }}
-          >
+          <div className="w-full max-w-md h-[92vh] max-h-[760px] flex flex-col rounded-2xl paper-shadow border relative overflow-hidden" style={{ background: COLORS.sheet, borderColor: COLORS.border }}>
             {importedToast && (
-              <div
-                className="absolute top-3 left-4 right-4 z-50 py-2.5 px-4 rounded-lg text-xs font-semibold text-center border shadow-xl flex items-center justify-center gap-2 animate-bounce"
-                style={{ background: COLORS.ink, color: '#FFFFFF', borderColor: COLORS.borderDark }}
-              >
+              <div className="absolute top-3 left-4 right-4 z-50 py-2.5 px-4 rounded-lg text-xs font-semibold text-center border shadow-xl flex items-center justify-center gap-2 animate-bounce" style={{ background: COLORS.ink, color: '#FFFFFF', borderColor: COLORS.borderDark }}>
                 <span>✓</span> {importedToast}
               </div>
             )}
-
             {shareModalData && (
-              <ShareModal
-                quizName={shareModalData.name}
-                shareUrl={shareModalData.url}
-                onClose={() => setShareModalData(null)}
-              />
+              <ShareModal quizName={shareModalData.name} shareUrl={shareModalData.url} onClose={() => setShareModalData(null)} />
             )}
-
             {screen === 'home' && (
-              <HomeScreen
-                questionSets={questionSets}
-                history={history}
-                expandedSet={expandedSet}
-                setExpandedSet={setExpandedSet}
-                timeLimitMinutes={timeLimitMinutes}
-                setTimeLimitMinutes={setTimeLimitMinutes}
-                onStart={startTest}
-                onCreateNew={() => {
-                  setDraftSetName('');
-                  setDraftQuestions([]);
-                  setScreen('create');
-                }}
-                onDeleteRequest={(name) => {
-                  setQuestionSets((prev) => {
-                    const c = { ...prev };
-                    delete c[name];
-                    return c;
-                  });
-                }}
-                onOpenShare={handleOpenShareModal}
-              />
+              <HomeScreen questionSets={questionSets} history={history} expandedSet={expandedSet} setExpandedSet={setExpandedSet} timeLimitMinutes={timeLimitMinutes} setTimeLimitMinutes={setTimeLimitMinutes} onStart={startTest} onCreateNew={() => { setDraftSetName(''); setDraftQuestions([]); setScreen('create'); }} onDeleteRequest={(name) => { setQuestionSets((prev) => { const c = { ...prev }; delete c[name]; return c; }); }} onOpenShare={handleOpenShareModal} />
             )}
-
             {screen === 'create' && (
-              <CreateScreen
-                draftSetName={draftSetName}
-                setDraftSetName={setDraftSetName}
-                draftQuestions={draftQuestions}
-                qText={qText}
-                setQText={setQText}
-                qImage={qImage}
-                setQImage={setQImage}
-                qOptions={qOptions}
-                setQOptions={setQOptions}
-                qCorrect={qCorrect}
-                setQCorrect={setQCorrect}
-                onAddManual={handleAddManualQuestion}
-                onRemoveDraft={(idx) => setDraftQuestions((prev) => prev.filter((_, i) => i !== idx))}
-                onSave={handleSavePaper}
-                onCancel={() => setScreen('home')}
-              />
+              <CreateScreen draftSetName={draftSetName} setDraftSetName={setDraftSetName} draftQuestions={draftQuestions} qText={qText} setQText={setQText} qImage={qImage} setQImage={setQImage} qOptions={qOptions} setQOptions={setQOptions} qCorrect={qCorrect} setQCorrect={setQCorrect} onAddManual={handleAddManualQuestion} onRemoveDraft={(idx) => setDraftQuestions((prev) => prev.filter((_, i) => i !== idx))} onSave={handleSavePaper} onCancel={() => setScreen('home')} />
             )}
-
             {screen === 'test' && (
-              <TestScreen
-                setName={activeSetName}
-                questions={activeQuestions}
-                currentIndex={currentIndex}
-                answers={answers}
-                marked={marked}
-                timeLimitMinutes={timeLimitMinutes}
-                timeRemaining={timeRemaining}
-                onSelect={(idx) => setAnswers((prev) => ({ ...prev, [currentIndex]: idx }))}
-                onClear={() => setAnswers((prev) => {
-                  const c = { ...prev };
-                  delete c[currentIndex];
-                  return c;
-                })}
-                onToggleMark={() => setMarked((prev) => ({ ...prev, [currentIndex]: !prev[currentIndex] }))}
-                onPrev={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                onNext={() => setCurrentIndex((i) => Math.min(activeQuestions.length - 1, i + 1))}
-                onExitRequest={() => setScreen('home')}
-                onSubmitRequest={handleFinalSubmit}
-              />
+              <TestScreen setName={activeSetName} questions={activeQuestions} currentIndex={currentIndex} answers={answers} marked={marked} timeLimitMinutes={timeLimitMinutes} timeRemaining={timeRemaining} onSelect={(idx) => setAnswers((prev) => ({ ...prev, [currentIndex]: idx }))} onClear={() => setAnswers((prev) => { const c = { ...prev }; delete c[currentIndex]; return c; })} onToggleMark={() => setMarked((prev) => ({ ...prev, [currentIndex]: !prev[currentIndex] }))} onPrev={() => setCurrentIndex((i) => Math.max(0, i - 1))} onNext={() => setCurrentIndex((i) => Math.min(activeQuestions.length - 1, i + 1))} onExitRequest={() => setScreen('home')} onSubmitRequest={handleFinalSubmit} />
             )}
-
             {screen === 'results' && (
-              <ResultsScreen
-                setName={activeSetName}
-                questions={activeQuestions}
-                answers={answers}
-                timeSpentSeconds={timeSpentSeconds}
-                onRetake={() => startTest(activeSetName)}
-                onHome={() => setScreen('home')}
-              />
+              <ResultsScreen setName={activeSetName} questions={activeQuestions} answers={answers} timeSpentSeconds={timeSpentSeconds} onRetake={() => startTest(activeSetName)} onHome={() => setScreen('home')} />
             )}
           </div>
         </div>
